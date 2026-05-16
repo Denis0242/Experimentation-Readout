@@ -1,0 +1,4 @@
+{
+  "guardrail_threshold": 0.03,
+  "confidence_threshold": 0.95
+}

@@ -1,0 +1,16 @@
+{
+  "rows": 1100,
+  "columns": 28,
+  "date_min": "2025-01-01",
+  "date_max": "2026-01-01",
+  "avg_conversion_rate": 0.48483636363636357,
+  "avg_click_rate": 0.48483658008658,
+  "avg_d1_retention": 0.72,
+  "avg_d7_retention": 0.4627272727272727,
+  "avg_confidence": 0.9363716363636364,
+  "avg_lift": 6.583390909090909,
+  "avg_guardrail": 0.02987954545454546,
+  "avg_revenue_per_user": 26.656945454545454,
+  "ship_candidates": 134,
+  "needs_review": 512
+}

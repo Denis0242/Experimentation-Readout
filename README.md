@@ -1,168 +1,218 @@
-# Experimentation Readout Dashboard
+# Visa Experimentation Readout Dashboard
 
-![Dashboard Preview](screenshots/experimentation_dashboard.png)
+![Dashboard Preview](screenshots/dashboard_preview.png)
 
 ## Executive Summary
+This project analyzes **A/B experimentation performance** across digital product initiatives to help product, growth, and executive teams make stronger **ship / monitor / review** decisions.
 
-This repository is a complete **experimentation readout analytics project** designed for a **Data Analyst with Product Data Analytics skills**. It turns experiment-level data into a decision-support system that helps product and business teams decide which variants to ship, continue testing, or review before scaling.
+The dashboard evaluates **conversion, click-through behavior, D1/D7 retention, confidence, lift, revenue per user, and guardrail risk** to identify the strongest experiment variants and reduce the risk of shipping weak or harmful product changes.
 
-The dashboard evaluates conversion, click rate, D1/D7 retention, confidence, lift, revenue per user, and guardrail risk across product experiments such as pricing, onboarding, checkout optimization, recommendation engine, and email personalization.
+**Decision Supported:** Which variant should be scaled, monitored, or reviewed before rollout.
+
+**Business Outcome:** Improve product decision quality, increase conversion and retention, protect guardrail metrics, and accelerate experimentation cycles.
+
+**Tech Stack:** Tableau • SQL • Python • Streamlit • Product Analytics
+
+---
 
 ## Business Problem
+Product teams run multiple experiments, but leadership needs a simple decision readout that answers:
 
-Product teams need more than a dashboard showing experiment results. They need a structured readout that answers:
+> Which experiment variant should ship, and which one needs more evidence before rollout?
 
-> Which experiment variant improved product performance enough to ship without increasing guardrail risk?
+This repo turns raw experimentation data into an executive-ready decision system using KPI monitoring, segmentation, lift analysis, and guardrail review.
 
-This project solves that by combining KPI monitoring, experiment performance analysis, decision signals, and executive recommendations.
+---
 
 ## KPI Goals
 
-| KPI | Goal |
+| KPI | Business Purpose |
 |---|---|
-| Conversion Rate | Identify variants that increase user action completion |
-| Click Rate | Measure engagement with experiment exposure |
-| D1 Retention | Validate short-term user quality |
-| D7 Retention | Validate stronger retention impact |
-| Revenue Per User | Measure monetization impact |
-| Lift | Compare variant improvement against baseline/control |
-| Confidence | Determine decision readiness |
-| Guardrail Risk | Prevent shipping variants with negative side effects |
+| Conversion Rate | Measures successful user action completion |
+| Click Rate | Measures engagement quality |
+| D1 Retention | Measures early stickiness |
+| D7 Retention | Measures sustained user value |
+| Revenue Per User | Measures monetization strength |
+| Lift % | Measures performance improvement |
+| Confidence Level | Measures reliability of experiment result |
+| Guardrail Metric | Detects negative side effects |
+| Decision Signal | Converts metrics into product action |
 
-## Dataset
+---
 
-- Source file: `data/experimentation_data.csv`
-- Rows: 1,100
-- Columns: 22
-- Date range: 2025-01-01 to 2026-01-01
-- Experiments: Checkout Optimization, Email Personalization, Onboarding Flow, Pricing Test, Recommendation Engine
-- Groups: Control, Variant_A, Variant_B
+## Dataset Overview
 
-## EDA Highlights
+| Item | Value |
+|---|---:|
+| Rows | 1,100 |
+| Columns | 28 |
+| Date Range | 2025-01-01 to 2026-01-01 |
+| Experiments | 5 |
+| Groups | 3 |
+| Countries | 5 |
+| Segments | 3 |
 
-- Overall conversion rate: **30.09%**
-- Overall click rate: **48.33%**
-- Average D1 retention: **72.00%**
-- Average D7 retention: **46.27%**
-- Average confidence: **93.64%**
-- Average guardrail risk: **2.99%**
-- Revenue per user: **$26.66**
-- Average lift: **6.58**
+---
 
-## SQL / Data Preparation
+## Metrics Engineering
 
-SQL files are included in the `sql/` folder:
+| Metric | Formula |
+|---|---|
+| Conversion Rate | Converted Users / Total Users |
+| Click Rate | Clicks / Impressions |
+| D1 Retention | D1 Retained Users / Total Users |
+| D7 Retention | D7 Retained Users / Total Users |
+| Revenue Per User | Total Revenue / Users |
+| Lift % | Variant Performance − Control Performance |
+| Guardrail Risk Flag | Guardrail Metric > Risk Threshold |
 
-```text
-sql/
-├── 01_experiment_kpis.sql
-├── 02_decision_signal_analysis.sql
-├── 03_guardrail_risk_analysis.sql
-└── 04_segment_channel_readout.sql
+---
+
+## Representative SQL Queries
+
+### 1. Experiment KPI Summary
+```sql
+SELECT
+    experiment_name,
+    experiment_group,
+    AVG(conversion_rate) AS avg_conversion_rate,
+    AVG(lift_percentage) AS avg_lift,
+    AVG(confidence_level) AS avg_confidence,
+    AVG(guardrail_metric) AS avg_guardrail
+FROM experimentation
+GROUP BY 1, 2
+ORDER BY avg_lift DESC;
 ```
 
-These scripts calculate experiment KPIs, decision signals, guardrail risk, and segment/channel performance.
+### 2. Decision Signal Count
+```sql
+SELECT
+    decision_signal,
+    COUNT(*) AS total_records
+FROM experimentation
+GROUP BY 1
+ORDER BY total_records DESC;
+```
 
-## Analysis
+### 3. Revenue Trend Over Time
+```sql
+SELECT
+    event_date,
+    AVG(revenue) AS revenue_per_user,
+    AVG(conversion_rate) AS conversion_rate
+FROM experimentation
+GROUP BY 1
+ORDER BY 1;
+```
 
-The analysis focuses on four decision areas:
+### 4. Segment Retention Performance
+```sql
+SELECT
+    segment,
+    AVG(d1_retention) AS d1_retention_rate,
+    AVG(d7_retention) AS d7_retention_rate,
+    AVG(revenue) AS revenue_per_user
+FROM experimentation
+GROUP BY 1
+ORDER BY d7_retention_rate DESC;
+```
 
-1. Which variants improved conversion and revenue?
-2. Which variants achieved strong enough confidence to ship?
-3. Which variants created guardrail risk?
-4. Which experiments should be shipped, continued, or reviewed?
+---
 
 ## Dashboard Preview
 
-The dashboard screenshot is stored in:
+### Main Executive Dashboard
+![Main Dashboard](screenshots/dashboard_preview.png)
 
-```text
-screenshots/experimentation_dashboard.png
-```
+### KPI Overview
+![KPI Overview](screenshots/kpi_overview.png)
 
-## Key Insights
+### Lift vs Confidence
+![Lift Confidence](screenshots/lift_confidence_scatter.png)
 
-- Winning variants show stronger lift, higher confidence, and better revenue performance.
-- Positive lift alone is not enough; guardrail risk must be reviewed before shipping.
-- Variants with confidence near or above 95% are stronger candidates for product rollout.
-- Retention should be used as a quality check so conversion gains do not hide lower user quality.
+### Decision Signal Count
+![Decision Signal Count](screenshots/decision_signal_count.png)
 
-## Recommendations
+### Conversion by Experiment Group
+![Conversion](screenshots/conversion_by_experiment_group.png)
 
-- Ship variants with positive lift, confidence above the threshold, and acceptable guardrail risk.
-- Continue testing promising variants that show lift but have insufficient confidence.
-- Review experiments with elevated guardrail risk before scaling.
-- Use segment and channel views to identify where each variant performs best.
+### Guardrail, Retention, and Revenue View
+![Guardrail Retention Revenue](screenshots/guardrail_retention_revenue_view.png)
 
-## Decision
+---
 
-**Recommended decision framework:**
+## Product Insights
 
-```text
-Ship        = Positive lift + confidence >= 95% + guardrail risk <= 3%
-Promising   = Positive lift + confidence below 95%
-Review      = Guardrail risk above threshold or mixed retention/revenue signals
-Do Not Ship = Negative lift or weak product impact
-```
+### Insight
+Winning variants show stronger lift and confidence, but guardrail review is still required before global rollout.
 
-## Business Impact
+### Action
+Prioritize variants with positive lift, confidence above 95%, and guardrail risk below the acceptable threshold.
 
-This project demonstrates how experimentation analytics can help product teams:
+### Recommendation
+Ship high-confidence winning variants, continue testing promising variants, and review experiments with elevated guardrail risk.
 
-- Reduce risky product launches.
-- Improve conversion and revenue decisions.
-- Connect experiment results to business outcomes.
-- Create a repeatable executive readout process.
-- Move from reporting to decision support.
+### Decision
+**Ship strong variants, monitor promising experiments, and review risky variants before rollout.**
+
+---
+
+## Measurable Business Impact
+This experimentation readout can help teams:
+
+- Improve conversion by focusing rollout on variants with positive lift.
+- Improve retention by evaluating both D1 and D7 retention before shipping.
+- Reduce product risk by checking guardrail metrics before rollout.
+- Improve monetization by comparing revenue per user across variants.
+- Accelerate decision-making by turning experiment data into a clear ship / monitor / review framework.
+
+---
 
 ## Streamlit App
-
-Run the app locally:
+Run locally:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
+The Streamlit app recreates the dashboard story with KPI cards, filters, charts, and an executive decision summary.
+
+---
+
 ## Repo Architecture
 
 ```text
-experimentation-readout-dashboard-repo/
-├── data/
-│   └── experimentation_data.csv
-├── sql/
-│   ├── 01_experiment_kpis.sql
-│   ├── 02_decision_signal_analysis.sql
-│   ├── 03_guardrail_risk_analysis.sql
-│   └── 04_segment_channel_readout.sql
-├── notebooks/
-│   ├── eda.ipynb
-│   └── kpi_analysis.ipynb
-├── dashboard/
-│   └── README.md
-├── screenshots/
-│   └── experimentation_dashboard.png
+Experimentation-Readout-FAANG-Style-Repo/
 ├── app/
-│   ├── streamlit_app.py
-│   └── utils.py
+│   └── streamlit_app.py
+├── data/
+│   ├── raw/
+│   │   └── experimentation.csv
+│   └── processed/
+│       └── experimentation_clean.csv
+├── dashboard/
+│   └── experimentation_tableau_dashboard.png
 ├── docs/
-│   ├── business_case.md
-│   ├── dashboard_guide.md
-│   ├── kpi_definitions.md
-│   └── automation_awareness.md
+│   ├── REPO_FINAL_MAGNET.md
+│   └── metrics_summary.json
+├── notebooks/
+│   └── eda_cleaning_feature_engineering.ipynb
+├── screenshots/
+├── sql/
+│   ├── representative_queries.sql
+│   └── kpi_views.sql
+├── tests/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## Automation Awareness
-
-This repo includes an automation-awareness document showing how the workflow can later be scheduled with Python scripts, SQL jobs, or Prefect.
+---
 
 ## Future Improvements
-
-- Add statistical test output by experiment.
-- Add power analysis and minimum detectable effect.
-- Add CUPED-adjusted experiment metrics.
-- Add Bayesian probability of winning.
-- Add automated dashboard refresh workflow.
+- Add statistical significance tests.
+- Add cohort retention heatmaps.
+- Add automated experiment monitoring.
+- Connect to Snowflake or Redshift.
+- Add Prefect pipeline for scheduled refresh.
